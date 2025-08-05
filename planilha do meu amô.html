@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Projeto Fortaleza: Izabelle & João</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script> <!-- Biblioteca para renderizar Markdown -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .tab-button {
+            padding: 0.75rem 1rem;
+            margin: 0 0.25rem;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s ease;
+            border-radius: 0.5rem 0.5rem 0 0;
+        }
+        .tab-button.active {
+            border-color: #3b82f6;
+            color: #3b82f6;
+            background-color: #eff6ff;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        input, select {
+            border-radius: 0.5rem;
+            border: 1px solid #d1d5db;
+            padding: 0.5rem 0.75rem;
+            transition: border-color 0.2s;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.4);
+        }
+        .btn {
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .btn-sm {
+            padding: 0.25rem 0.75rem;
+            font-size: 0.875rem;
+        }
+        .btn-primary {
+            background-color: #3b82f6;
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #2563eb;
+        }
+        .btn-secondary {
+            background-color: #6b7280;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background-color: #4b5563;
+        }
+        .btn-danger {
+            background-color: #ef4444;
+            color: white;
+        }
+        .btn-danger:hover {
+            background-color: #dc2626;
+        }
+        .btn-ai {
+            background: linear-gradient(90deg, #4f46e5, #c026d3);
+            color: white;
+        }
+        .btn-ai:hover {
+            opacity: 0.9;
+        }
+        .summary-card {
+            background-color: white;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+        .table-container {
+            overflow-x: auto;
+        }
+        th, td {
+            padding: 0.75rem;
+            text-align: left;
+            white-space: nowrap;
+        }
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 100;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.5);
+        }
+        .modal-content {
+            background-color: #fefefe;
+            margin: 5% auto;
+            padding: 2rem;
+            border: 1px solid #888;
+            width: 90%;
+            max-width: 800px;
+            border-radius: 0.75rem;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+        .modal-body {
+            max-height: 70vh;
+            overflow-y: auto;
+            flex-grow: 1;
+        }
+        .close-button {
+            color: #aaa;
+            position: absolute;
+            top: 1rem;
+            right: 1.5rem;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        /* Spinner */
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border-left-color: #4f46e5;
+            animation: spin 1s ease infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        /* Thermometer */
+        .thermometer {
+            width: 100px;
+            height: 400px;
+            background: #e0e0e0;
+            border: 5px solid #a0a0a0;
+            border-radius: 50px 50px 0 0;
+            position: relative;
+            margin: 0 auto;
+        }
+        .thermometer-level {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            background: linear-gradient(to top, #ef4444, #f97316, #10b981);
+            border-radius: 50px 50px 0 0;
+            transition: height 0.5s ease-out;
+        }
+        .thermometer-bulb {
+            width: 150px;
+            height: 150px;
+            background: #a0a0a0;
+            border-radius: 50%;
+            position: absolute;
+            bottom: -75px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        .thermometer-bulb-inner {
+            width: 130px;
+            height: 130px;
+            background: linear-gradient(to top, #ef4444, #10b981);
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        /* Quiz Styles */
+        .quiz-slide {
+            display: none;
+        }
+        .quiz-slide.active {
+            display: block;
+        }
+        /* Celebration Styles */
+        .celebration-mode {
+            filter: invert(1) hue-rotate(180deg);
+            background-color: #fff; /* Ensure background inverts to white */
+        }
+        #celebration-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 9998;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .money {
+            position: absolute;
+            width: 50px;
+            height: 25px;
+            background-color: #4ade80;
+            border: 1px solid #15803d;
+            border-radius: 4px;
+            top: -50px;
+            animation: fall linear infinite;
+            font-size: 14px;
+            text-align: center;
+            line-height: 25px;
+        }
+        @keyframes fall {
+            to {
+                transform: translateY(105vh) rotate(720deg);
+            }
+        }
+        #final-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 9999;
+            background-color: white;
+            padding: 3rem;
+            border-radius: 1rem;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            border: 2px solid #10b981;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div id="main-container" class="max-w-7xl mx-auto transition-all duration-500">
+        <header class="mb-8 text-center bg-white p-6 rounded-lg shadow-md">
+            <h1 class="text-4xl font-bold text-gray-800">Fortaleza. 🦁</h1>
+            <p class="text-gray-500 italic mt-2">[for-ta-le-za] s.f. (substantivo feminino)</p>
+            <div class="text-left max-w-3xl mx-auto mt-4 space-y-2 text-gray-700">
+                <p><b class="text-blue-600">1.</b> <i class="text-gray-500">(Fig.)</i> O porto seguro onde os sonhos de <span class="text-red-600 font-semibold">Izabelle & João</span> se encontram; o lar que escolheram para o amor.</p>
+                <p><b class="text-blue-600">2.</b> <i class="text-gray-500">(Bras., Fut.)</i> O maior time do <span class="text-blue-600 font-semibold">Norte</span> e <span class="text-red-600 font-semibold">Nordeste</span>, sinônimo de glória e paixão.</p>
+                <p><b class="text-blue-600">3.</b> <i class="text-gray-500">(Geog.)</i> Capital cearense que representa o destino de um grande plano.</p>
+            </div>
+        </header>
+
+        <!-- Painel de Resumo e Distribuição -->
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-6 mb-8">
+            <div class="lg:col-span-3 grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="summary-card"><h3 class="text-lg font-semibold text-gray-700">Total de Receitas</h3><p id="summary-receitas" class="text-3xl font-bold text-green-600 mt-2">R$ 0,00</p></div>
+                <div class="summary-card"><h3 class="text-lg font-semibold text-gray-700">Total de Despesas</h3><p id="summary-despesas" class="text-3xl font-bold text-red-600 mt-2">R$ 0,00</p></div>
+                <div class="summary-card"><h3 class="text-lg font-semibold text-gray-700">Saldo Mensal</h3><p id="summary-saldo" class="text-3xl font-bold text-gray-800 mt-2">R$ 0,00</p></div>
+            </div>
+            <div class="summary-card lg:col-span-2 flex flex-col justify-between">
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-700 mb-4">Distribuição de Despesas</h3>
+                    <div id="expense-bars-container" class="space-y-3">
+                        <p class="text-gray-500 text-sm">Adicione despesas para ver a análise aqui.</p>
+                    </div>
+                </div>
+                <button id="analyze-expenses-ai" class="btn btn-ai mt-4 w-full">✨ Analisar Despesas com IA</button>
+            </div>
+        </div>
+
+        <!-- Abas de Navegação -->
+        <div class="mb-6 border-b border-gray-200">
+            <nav class="flex flex-wrap -mb-px" id="tabs">
+                <button class="tab-button text-lg font-semibold" data-tab="quiz">Início Rápido</button>
+                <button class="tab-button text-lg font-semibold" data-tab="receitas">Receitas</button>
+                <button class="tab-button text-lg font-semibold" data-tab="despesas">Despesas</button>
+                <button class="tab-button text-lg font-semibold" data-tab="dividas">Dívidas</button>
+                <button class="tab-button text-lg font-semibold" data-tab="reserva">Reserva</button>
+                <button class="tab-button text-lg font-semibold" data-tab="metas">Metas</button>
+                <button class="tab-button text-lg font-semibold" data-tab="pendencias">Pendências & IA</button>
+            </nav>
+        </div>
+
+        <!-- Conteúdo das Abas -->
+        <div id="tab-contents">
+            <!-- Aba de Quiz -->
+            <div id="tab-quiz" class="tab-content">
+                <div class="bg-white p-6 rounded-lg shadow">
+                    <h2 class="text-2xl font-bold mb-2">Início Rápido</h2>
+                    <p class="text-gray-600 mb-6">Vamos preencher seus dados passo a passo. Responda apenas o que for relevante para você.</p>
+                    
+                    <!-- Progress Bar -->
+                    <div class="mb-6">
+                        <div class="w-full bg-gray-200 rounded-full h-2.5">
+                            <div id="quiz-progress-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Quiz Questions Container -->
+                    <div id="quiz-container" class="min-h-[200px]">
+                        <!-- Slides serão injetados aqui -->
+                    </div>
+
+                    <!-- Quiz Navigation -->
+                    <div class="flex justify-between items-center mt-8">
+                        <button id="quiz-prev-btn" class="btn btn-secondary">Anterior</button>
+                        <button id="quiz-skip-btn" class="btn btn-secondary bg-gray-400 hover:bg-gray-500">Não sei / Pular</button>
+                        <div>
+                            <button id="quiz-next-btn" class="btn btn-primary">Próximo</button>
+                            <button id="submit-quiz" class="btn btn-primary btn-lg hidden">Salvar e Organizar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Aba de Receitas -->
+            <div id="tab-receitas" class="tab-content">
+                <div class="bg-white p-6 rounded-lg shadow">
+                    <h2 class="text-2xl font-bold mb-4">Fontes de Renda</h2>
+                    <div class="table-container"><table class="w-full"><thead><tr class="border-b"><th class="text-gray-600">Descrição</th><th class="text-gray-600">Categoria</th><th class="text-gray-600">Valor Mensal (R$)</th><th class="text-gray-600">Tipo</th><th></th></tr></thead><tbody id="receitas-body"></tbody></table></div>
+                    <button id="add-receita" class="btn btn-primary mt-4">Adicionar Renda</button>
+                </div>
+            </div>
+            <!-- Aba de Despesas -->
+            <div id="tab-despesas" class="tab-content">
+                <div class="bg-white p-6 rounded-lg shadow mb-8">
+                    <h2 class="text-2xl font-bold mb-4">Despesas Fixas Essenciais</h2>
+                    <div class="table-container"><table class="w-full"><thead><tr class="border-b"><th class="text-gray-600">Descrição</th><th class="text-gray-600">Categoria</th><th class="text-gray-600">Valor Mensal (R$)</th><th></th></tr></thead><tbody id="despesas-fixas-body"></tbody></table></div>
+                    <button id="add-despesa-fixa" class="btn btn-primary mt-4">Adicionar Despesa Fixa</button>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow">
+                    <h2 class="text-2xl font-bold mb-4">Despesas Variáveis</h2>
+                    <div class="table-container"><table class="w-full"><thead><tr class="border-b"><th class="text-gray-600">Descrição</th><th class="text-gray-600">Categoria</th><th class="text-gray-600">Valor Mensal (R$)</th><th></th></tr></thead><tbody id="despesas-variaveis-body"></tbody></table></div>
+                    <button id="add-despesa-variavel" class="btn btn-primary mt-4">Adicionar Despesa Variável</button>
+                </div>
+            </div>
+            <!-- Aba de Dívidas -->
+            <div id="tab-dividas" class="tab-content">
+                <div class="bg-white p-6 rounded-lg shadow">
+                    <h2 class="text-2xl font-bold mb-2">Inventário de Dívidas</h2>
+                    <p class="text-gray-600 mb-4">Liste todas as suas dívidas. A planilha irá priorizá-las pela maior taxa de juros.</p>
+                    <div class="table-container"><table class="w-full"><thead><tr class="border-b"><th class="text-gray-600">Credor</th><th class="text-gray-600">Tipo da Dívida</th><th class="text-gray-600">Saldo Devedor (R$)</th><th class="text-gray-600">Taxa de Juros (% a.m.)</th><th class="text-gray-600">Parcela Mensal (R$)</th><th></th></tr></thead><tbody id="dividas-body"></tbody></table></div>
+                    <button id="add-divida" class="btn btn-primary mt-4">Adicionar Dívida</button>
+                    <div class="mt-6 p-4 bg-blue-50 border border-blue-200 rounded-lg flex flex-col md:flex-row justify-between items-center">
+                        <div>
+                            <h3 class="text-lg font-semibold text-blue-800">Total das Dívidas</h3>
+                            <p id="summary-dividas" class="text-2xl font-bold text-blue-900 mt-1">R$ 0,00</p>
+                        </div>
+                        <button id="analyze-debts-ai" class="btn btn-ai mt-4 md:mt-0">✨ Gerar Plano de Ação para Dívidas</button>
+                    </div>
+                </div>
+            </div>
+            <!-- Aba Reserva de Segurança -->
+            <div id="tab-reserva" class="tab-content">
+                <div class="bg-white p-6 rounded-lg shadow">
+                    <h2 class="text-2xl font-bold mb-4">Termômetro da Segurança</h2>
+                    <p class="text-gray-600 mb-8 text-center">Sua meta é acumular 10x o valor do seu salário principal como reserva de emergência. Acompanhe seu progresso aqui.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
+                        <div class="md:col-span-1 flex justify-center">
+                            <div class="relative">
+                                <div class="thermometer">
+                                    <div id="thermometer-level" class="thermometer-level"></div>
+                                </div>
+                                <div class="thermometer-bulb">
+                                    <div class="thermometer-bulb-inner"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="md:col-span-2 space-y-6">
+                            <div>
+                                <label for="reserva-meta" class="block text-sm font-medium text-gray-700">Sua Meta (10x Salário)</label>
+                                <input type="text" id="reserva-meta" class="mt-1 block w-full bg-gray-100" readonly>
+                            </div>
+                            <div>
+                                <label for="reserva-atual" class="block text-sm font-medium text-gray-700">Valor Atual Guardado</label>
+                                <input type="number" id="reserva-atual" placeholder="0.00" class="mt-1 block w-full">
+                            </div>
+                            <div class="text-center">
+                                <p class="text-lg font-medium text-gray-800">Progresso</p>
+                                <p id="reserva-progresso" class="text-4xl font-bold text-blue-600">0%</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Aba de Metas -->
+            <div id="tab-metas" class="tab-content">
+                 <div class="bg-white p-6 rounded-lg shadow">
+                    <h2 class="text-2xl font-bold mb-4">Metas Financeiras</h2>
+                    <div class="table-container"><table class="w-full"><thead><tr class="border-b"><th class="text-gray-600">Descrição da Meta</th><th class="text-gray-600">Valor Necessário (R$)</th><th class="text-gray-600">Prazo</th><th class="text-gray-600">Plano de Ação</th><th></th></tr></thead><tbody id="metas-body"></tbody></table></div>
+                    <button id="add-meta" class="btn btn-primary mt-4">Adicionar Meta</button>
+                </div>
+            </div>
+             <!-- Aba de Pendências e IA -->
+            <div id="tab-pendencias" class="tab-content">
+                <div class="bg-white p-6 rounded-lg shadow mb-8">
+                    <h2 class="text-2xl font-bold mb-4">Perguntas Pendentes do Quiz</h2>
+                    <p class="text-gray-600 mb-4">Aqui estão as perguntas que você pulou. Clique em uma para respondê-la agora.</p>
+                    <div id="pending-questions-container" class="space-y-2">
+                        <!-- Perguntas pendentes serão inseridas aqui -->
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow">
+                    <h2 class="text-2xl font-bold mb-4">Recomendações da IA</h2>
+                    <p class="text-gray-600 mb-4">Com base nos dados que você já preencheu, a IA pode sugerir quais outras informações seriam mais importantes para você acompanhar. Clique no botão para obter insights.</p>
+                    <button id="ai-recommendations-btn" class="btn btn-ai w-full">✨ Me Ajude a Otimizar</button>
+                    <div id="ai-recommendations-container" class="mt-4 prose max-w-none"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Botões de Ação -->
+        <div class="mt-8 flex flex-col md:flex-row justify-center items-center gap-4">
+            <button id="download-csv" class="btn btn-secondary text-lg px-8 py-3 w-full md:w-auto"><svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 inline-block mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>Baixar Dados (CSV)</button>
+            <button id="clear-data" class="btn btn-danger text-lg px-8 py-3 w-full md:w-auto"><svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 inline-block mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>Limpar Dados</button>
+        </div>
+    </div>
+    
+    <!-- Celebration Overlay -->
+    <div id="celebration-overlay" class="hidden"></div>
+    <div id="final-message" class="hidden">
+        <h1 class="text-5xl font-bold text-green-600">PARABÉNS!</h1>
+        <p class="mt-4 text-xl text-gray-700">Dever Cumprido! Você alcançou a meta da sua Reserva de Segurança.</p>
+        <p class="text-gray-500 mt-2">Este é o primeiro grande passo para a sua tranquilidade financeira.</p>
+    </div>
+
+
+    <!-- Modal para Resposta da IA -->
+    <div id="ai-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-button">&times;</span>
+            <h2 id="modal-title" class="text-2xl font-bold mb-4">Análise da IA</h2>
+            <div id="modal-body" class="modal-body">
+                <div id="modal-spinner" class="flex justify-center items-center h-48">
+                    <div class="spinner"></div>
+                </div>
+                <div id="modal-response" class="prose max-w-none"></div>
+            </div>
+            <div id="modal-input-container" class="mt-4 pt-4 border-t">
+                <textarea id="modal-textarea" class="w-full p-2 border rounded-md" placeholder="Responda para a IA..."></textarea>
+                <button id="modal-send-button" class="btn btn-primary w-full mt-2">Enviar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    window.onload = function() {
+        const storageKey = 'raioXFinanceiroData_v11'; // Incremented version
+        let currentSaldo = 0;
+        let conversationHistory = [];
+        let currentGoalForAI = null;
+
+        // --- Lógica do Modal ---
+        const modal = document.getElementById('ai-modal');
+        const modalTitle = document.getElementById('modal-title');
+        const modalSpinner = document.getElementById('modal-spinner');
+        const modalResponse = document.getElementById('modal-response');
+        const modalInputContainer = document.getElementById('modal-input-container');
+        const modalTextarea = document.getElementById('modal-textarea');
+        const modalSendButton = document.getElementById('modal-send-button');
+        const closeButton = document.querySelector('.close-button');
+
+        function showModal(title, showInput = false, onCloseCallback = null) {
+            modalTitle.textContent = title;
+            modal.style.display = 'block';
+            modalResponse.innerHTML = '';
+            modalSpinner.style.display = 'flex';
+            modalInputContainer.style.display = showInput ? 'block' : 'none';
+            modal.onClose = onCloseCallback;
+        }
+
+        function hideModal() {
+            modal.style.display = 'none';
+            if (typeof modal.onClose === 'function') {
+                modal.onClose();
+                modal.onClose = null; 
+            }
+            conversationHistory = [];
+            currentGoalForAI = null;
+        }
+
+        closeButton.onclick = hideModal;
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                hideModal();
+            }
+        }
+        
+        // --- Lógica da API Gemini ---
+        async function callGemini(prompt, isConversation = false, targetElement = modalResponse) {
+            const apiKey = ""; // Canvas will provide the key
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+            
+            let contents;
+            if (isConversation) {
+                contents = conversationHistory;
+            } else {
+                contents = [{ role: "user", parts: [{ text: prompt }] }];
+            }
+
+            const payload = { contents, generationConfig: { temperature: 0.6, topK: 1, topP: 1 } };
+            const spinner = targetElement === modalResponse ? modalSpinner : null;
+
+            try {
+                if(spinner) spinner.style.display = 'flex';
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) throw new Error(`API Error: ${response.statusText}`);
+
+                const result = await response.json();
+                if (result.candidates && result.candidates.length > 0 && result.candidates[0].content.parts[0].text) {
+                    const text = result.candidates[0].content.parts[0].text;
+                    if(spinner) spinner.style.display = 'none';
+                    
+                    if (isConversation) {
+                        conversationHistory.push({ role: "model", parts: [{ text }] });
+                        renderConversation();
+                    } else {
+                        targetElement.innerHTML = marked.parse(text);
+                    }
+                } else {
+                    throw new Error("Resposta da API inválida ou vazia.");
+                }
+            } catch (error) {
+                console.error("Erro ao chamar a API Gemini:", error);
+                if(spinner) spinner.style.display = 'none';
+                targetElement.innerHTML = `<p class="text-red-500">Ocorreu um erro ao contatar a IA. Por favor, tente novamente mais tarde.</p><p class="text-sm text-gray-500 mt-2">${error.message}</p>`;
+            }
+        }
+        
+        function renderConversation() {
+            modalResponse.innerHTML = '';
+            conversationHistory.forEach(turn => {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `p-3 my-2 rounded-lg ${turn.role === 'user' ? 'bg-blue-100 ml-auto' : 'bg-gray-100'}`;
+                messageDiv.style.maxWidth = '85%';
+                messageDiv.innerHTML = marked.parse(turn.parts[0].text);
+                modalResponse.appendChild(messageDiv);
+            });
+            modalResponse.scrollTop = modalResponse.scrollHeight;
+        }
+
+        modalSendButton.addEventListener('click', () => {
+            const userMessage = modalTextarea.value.trim();
+            if (userMessage) {
+                conversationHistory.push({ role: "user", parts: [{ text: userMessage }] });
+                renderConversation();
+                modalTextarea.value = '';
+                modalSpinner.style.display = 'flex';
+                callGemini(null, true);
+            }
+        });
+
+        // --- Lógica das Abas ---
+        const tabs = document.getElementById('tabs');
+        const tabContents = document.getElementById('tab-contents');
+        
+        function setActiveTab(tabName) {
+            tabs.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+            tabContents.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            const buttonToActivate = tabs.querySelector(`[data-tab="${tabName}"]`);
+            const contentToActivate = document.getElementById(`tab-${tabName}`);
+
+            if (buttonToActivate) buttonToActivate.classList.add('active');
+            if (contentToActivate) contentToActivate.classList.add('active');
+        }
+        
+        tabs.addEventListener('click', function(e) {
+            if (e.target.classList.contains('tab-button')) {
+                const tabId = e.target.getAttribute('data-tab');
+                setActiveTab(tabId);
+            }
+        });
+        
+        // --- Funções de Cálculo e Atualização ---
+        function formatCurrency(value) {
+            return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        function parseCurrency(value) {
+            if (typeof value !== 'string') return value;
+            return Number(value.replace(/[^0-9,-]+/g,"").replace(",", ".")) || 0;
+        }
+
+        function calculateTotalsAndSave() {
+            let totalReceitas = 0;
+            document.querySelectorAll('#receitas-body .valor-receita').forEach(input => totalReceitas += parseCurrency(input.value));
+            let totalDespesas = 0;
+            document.querySelectorAll('#despesas-fixas-body .valor-despesa, #despesas-variaveis-body .valor-despesa').forEach(input => totalDespesas += parseCurrency(input.value));
+            let totalDividas = 0;
+            document.querySelectorAll('#dividas-body .saldo-divida').forEach(input => totalDividas += parseCurrency(input.value));
+            
+            document.getElementById('summary-receitas').textContent = formatCurrency(totalReceitas);
+            document.getElementById('summary-despesas').textContent = formatCurrency(totalDespesas);
+            const saldo = totalReceitas - totalDespesas;
+            currentSaldo = saldo;
+            const saldoElement = document.getElementById('summary-saldo');
+            saldoElement.textContent = formatCurrency(saldo);
+            saldoElement.classList.toggle('text-green-600', saldo >= 0);
+            saldoElement.classList.toggle('text-red-600', saldo < 0);
+            saldoElement.classList.toggle('text-gray-800', saldo === 0);
+            document.getElementById('summary-dividas').textContent = formatCurrency(totalDividas);
+            
+            updateExpenseBars();
+            updateThermometer();
+            sortDividas();
+            saveData();
+        }
+
+        function updateExpenseBars() {
+            const container = document.getElementById('expense-bars-container');
+            container.innerHTML = '';
+
+            const expensesByCategory = {};
+            let totalExpenses = 0;
+
+            document.querySelectorAll('#despesas-fixas-body tr, #despesas-variaveis-body tr').forEach(row => {
+                const category = row.querySelector('.categoria-despesa')?.value || 'Sem Categoria';
+                const value = parseCurrency(row.querySelector('.valor-despesa')?.value);
+                if (value > 0) {
+                    expensesByCategory[category] = (expensesByCategory[category] || 0) + value;
+                    totalExpenses += value;
+                }
+            });
+
+            if (totalExpenses === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-sm">Adicione despesas para ver a análise aqui.</p>';
+                return;
+            }
+
+            const sortedCategories = Object.entries(expensesByCategory).sort(([, a], [, b]) => b - a);
+            const colors = ['bg-blue-500', 'bg-green-500', 'bg-red-500', 'bg-orange-500', 'bg-purple-500', 'bg-pink-500', 'bg-gray-500', 'bg-yellow-500'];
+            let colorIndex = 0;
+
+            for (const [category, value] of sortedCategories) {
+                const percentage = (value / totalExpenses) * 100;
+                const color = colors[colorIndex % colors.length];
+                colorIndex++;
+
+                const barHtml = `
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span class="text-sm font-medium text-gray-700">${category}</span>
+                            <span class="text-sm font-medium text-gray-700">${percentage.toFixed(1)}%</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2.5">
+                            <div class="${color} h-2.5 rounded-full" style="width: ${percentage}%"></div>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += barHtml;
+            }
+        }
+        
+        function updateThermometer() {
+            const metaInput = document.getElementById('reserva-meta');
+            const atualInput = document.getElementById('reserva-atual');
+            const progressoText = document.getElementById('reserva-progresso');
+            const levelDiv = document.getElementById('thermometer-level');
+
+            let salarioPrincipal = 0;
+            const primeiraReceitaFixa = document.querySelector('#receitas-body tr .valor-receita');
+            if (primeiraReceitaFixa) {
+                salarioPrincipal = parseCurrency(primeiraReceitaFixa.value);
+            }
+
+            const metaValue = salarioPrincipal * 10;
+            metaInput.value = formatCurrency(metaValue);
+
+            const atualValue = parseCurrency(atualInput.value);
+            
+            let percentage = 0;
+            if (metaValue > 0) {
+                percentage = (atualValue / metaValue) * 100;
+            }
+            percentage = Math.min(100, Math.max(0, percentage)); // Clamp between 0 and 100
+
+            progressoText.textContent = `${percentage.toFixed(1)}%`;
+            levelDiv.style.height = `${percentage}%`;
+            
+            if (percentage >= 100 && localStorage.getItem('goalReached') !== 'true') {
+                triggerCelebration();
+            }
+        }
+
+        function sortDividas() {
+            const tbody = document.getElementById('dividas-body');
+            const rows = Array.from(tbody.querySelectorAll('tr'));
+            rows.sort((a, b) => {
+                const jurosA = parseCurrency(a.querySelector('.juros-divida').value) || 0;
+                const jurosB = parseCurrency(b.querySelector('.juros-divida').value) || 0;
+                return jurosB - jurosA;
+            });
+            rows.forEach(row => tbody.appendChild(row));
+        }
+
+        // --- Funções de Salvamento e Carregamento ---
+        function saveData() {
+            const data = {
+                receitas: getTableDataForSave('receitas-body'),
+                despesasFixas: getTableDataForSave('despesas-fixas-body'),
+                despesasVariaveis: getTableDataForSave('despesas-variaveis-body'),
+                dividas: getTableDataForSave('dividas-body'),
+                metas: getTableDataForSave('metas-body'),
+                reservaAtual: document.getElementById('reserva-atual').value
+            };
+            localStorage.setItem(storageKey, JSON.stringify(data));
+        }
+
+        function getTableDataForSave(tbodyId) {
+            const rows = [];
+            document.querySelectorAll(`#${tbodyId} tr`).forEach(row => {
+                const rowData = Array.from(row.querySelectorAll('input, select')).map(el => el.value);
+                rows.push(rowData);
+            });
+            return rows;
+        }
+
+        function loadData() {
+            const savedData = localStorage.getItem(storageKey);
+            if (!savedData) return false;
+            const data = JSON.parse(savedData);
+            if (data.receitas && data.receitas.length > 0) {
+                data.receitas.forEach(values => addRow('receitas-body', values));
+                data.despesasFixas.forEach(values => addRow('despesas-fixas-body', values));
+                data.despesasVariaveis.forEach(values => addRow('despesas-variaveis-body', values));
+                data.dividas.forEach(values => addRow('dividas-body', values));
+                data.metas.forEach(values => addRow('metas-body', values));
+                if (data.reservaAtual) document.getElementById('reserva-atual').value = data.reservaAtual;
+                return true;
+            }
+            return false;
+        }
+
+        // --- Funções para Adicionar Linhas Dinamicamente ---
+        function addRow(tbodyId, values = []) {
+            const tbody = document.getElementById(tbodyId);
+            const tr = document.createElement('tr');
+            tr.className = 'border-b';
+            
+            let template = '';
+            if (tbodyId === 'receitas-body') template = receitaRow;
+            else if (tbodyId === 'despesas-fixas-body') template = despesaFixaRow;
+            else if (tbodyId === 'despesas-variaveis-body') template = despesaVariavelRow;
+            else if (tbodyId === 'dividas-body') template = dividaRow;
+            else if (tbodyId === 'metas-body') template = metaRow;
+            
+            tr.innerHTML = template;
+            tbody.appendChild(tr);
+
+            if (values.length > 0) {
+                const inputs = tr.querySelectorAll('input, select');
+                inputs.forEach((input, index) => {
+                    if (values[index] !== undefined) input.value = values[index];
+                });
+            }
+
+            tr.querySelector('.remove-row').addEventListener('click', () => {
+                tr.remove();
+                calculateTotalsAndSave();
+            });
+            
+            tr.querySelectorAll('input, select').forEach(input => {
+                input.addEventListener('input', calculateTotalsAndSave);
+            });
+
+            if (tbodyId === 'metas-body') {
+                tr.querySelector('.create-goal-plan-ai').addEventListener('click', (e) => {
+                    const currentRow = e.target.closest('tr');
+                    const description = currentRow.querySelector('.meta-description').value;
+                    const value = currentRow.querySelector('.meta-value').value;
+
+                    if (!description || !value) {
+                        alert('Por favor, preencha a descrição e o valor da meta antes de iniciar o assistente.');
+                        return;
+                    }
+                    
+                    currentGoalForAI = {
+                        description,
+                        value: formatCurrency(parseCurrency(value)),
+                        deadline: currentRow.querySelector('.meta-deadline').value
+                    };
+
+                    const firstQuestion = `Olá! Vi que sua meta é '${currentGoalForAI.description}'. Para criar o melhor plano para você, me conte um pouco mais: por que essa meta é tão importante para você agora? O que ela representa na sua vida?`;
+                    
+                    conversationHistory = [
+                        { role: "user", parts: [{ text: `INSTRUÇÃO INICIAL (NÃO MOSTRAR AO USUÁRIO): Aja como um planejador financeiro e coach de metas. Inicie uma conversa com o usuário para entender a fundo sua meta. Faça perguntas abertas para descobrir a motivação real. Após 2-3 perguntas, quando sentir que tem informação suficiente, gere um plano de ação passo a passo, realista e motivacional, considerando a situação financeira do usuário (Saldo Mensal: ${formatCurrency(currentSaldo)}, Dívidas: ${document.getElementById('summary-dividas').textContent}).`}]},
+                        { role: "model", parts: [{ text: firstQuestion }]}
+                    ];
+                    
+                    showModal(`✨ Assistente para: ${description}`, true);
+                    modalSpinner.style.display = 'none';
+                    renderConversation();
+                });
+            }
+        }
+        
+        // --- Templates de Linhas com Categorias ---
+        const categoriasReceita = `<option>Salário</option><option>Renda Extra</option><option>Investimentos</option><option>Benefícios</option><option>Outros</option>`;
+        const categoriasDespesa = `<option>Moradia</option><option>Alimentação</option><option>Transporte</option><option>Saúde</option><option>Educação</option><option>Lazer</option><option>Dívidas</option><option>Vestuário</option><option>Cuidados Pessoais</option><option>Outros</option>`;
+        const receitaRow = `<td><input type="text" placeholder="Ex: Salário CLT" class="w-full"></td><td><select class="w-full">${categoriasReceita}</select></td><td><input type="number" placeholder="2000.00" class="valor-receita w-full"></td><td><select class="w-full"><option>Fixo</option><option>Variável</option></select></td><td><button class="btn btn-danger remove-row">X</button></td>`;
+        const despesaFixaRow = `<td><input type="text" placeholder="Ex: Aluguel" class="w-full"></td><td><select class="categoria-despesa w-full">${categoriasDespesa}</select></td><td><input type="number" placeholder="1000.00" class="valor-despesa w-full"></td><td><button class="btn btn-danger remove-row">X</button></td>`;
+        const despesaVariavelRow = `<td><input type="text" placeholder="Ex: Supermercado" class="w-full"></td><td><select class="categoria-despesa w-full">${categoriasDespesa}</select></td><td><input type="number" placeholder="800.00" class="valor-despesa w-full"></td><td><button class="btn btn-danger remove-row">X</button></td>`;
+        const dividaRow = `<td><input type="text" placeholder="Ex: Banco X" class="w-full"></td><td><input type="text" placeholder="Ex: Cartão de Crédito" class="w-full"></td><td><input type="number" placeholder="5000.00" class="saldo-divida w-full"></td><td><input type="number" placeholder="14.99" class="juros-divida w-full"></td><td><input type="number" placeholder="300.00" class="parcela-divida w-full"></td><td><button class="btn btn-danger remove-row">X</button></td>`;
+        const metaRow = `<td><input type="text" placeholder="Ex: Voltar para Fortaleza" class="w-full meta-description"></td><td><input type="number" placeholder="2000.00" class="w-full meta-value"></td><td><select class="w-full meta-deadline"><option>Curto Prazo</option><option>Médio Prazo</option><option>Longo Prazo</option></select></td><td><button class="btn btn-ai btn-sm create-goal-plan-ai">✨ Iniciar Assistente</button></td><td><button class="btn btn-danger remove-row">X</button></td>`;
+
+        // --- Event Listeners dos Botões ---
+        document.getElementById('add-receita').addEventListener('click', () => { addRow('receitas-body'); calculateTotalsAndSave(); });
+        document.getElementById('add-despesa-fixa').addEventListener('click', () => { addRow('despesas-fixas-body'); calculateTotalsAndSave(); });
+        document.getElementById('add-despesa-variavel').addEventListener('click', () => { addRow('despesas-variaveis-body'); calculateTotalsAndSave(); });
+        document.getElementById('add-divida').addEventListener('click', () => { addRow('dividas-body'); calculateTotalsAndSave(); });
+        document.getElementById('add-meta').addEventListener('click', () => { addRow('metas-body'); });
+        document.getElementById('reserva-atual').addEventListener('input', calculateTotalsAndSave);
+
+        document.getElementById('download-csv').addEventListener('click', function() {
+            let fullCsv = "";
+            const sections = {"RECEITAS": 'receitas-body', "DESPESAS FIXAS": 'despesas-fixas-body', "DESPESAS VARIÁVEIS": 'despesas-variaveis-body',"DÍVIDAS": 'dividas-body', "METAS": 'metas-body'};
+            for (const title in sections) {
+                fullCsv += `${title}\n`;
+                fullCsv += getTableDataAsCSV(sections[title]);
+                fullCsv += "\n\n";
+            }
+            const blob = new Blob(["\uFEFF" + fullCsv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', 'raio-x-financeiro.csv');
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        });
+
+        function getTableDataAsCSV(tbodyId) {
+            const table = document.getElementById(tbodyId).closest('table');
+            const headers = Array.from(table.querySelectorAll('thead th')).map(th => th.textContent.trim()).filter(h => h && h !== 'Plano de Ação');
+            let csv = [headers.join(';')];
+            table.querySelectorAll('tbody tr').forEach(row => {
+                const rowData = Array.from(row.querySelectorAll('input, select')).map(cell => `"${cell.value.trim()}"`);
+                csv.push(rowData.join(';'));
+            });
+            return csv.join('\n');
+        }
+
+        document.getElementById('clear-data').addEventListener('click', function() {
+            if (confirm('Tem certeza de que deseja apagar todos os dados? Esta ação não pode ser desfeita.')) {
+                localStorage.removeItem(storageKey);
+                localStorage.removeItem('goalReached');
+                location.reload();
+            }
+        });
+
+        // --- Event Listeners dos Botões de IA ---
+        document.getElementById('analyze-expenses-ai').addEventListener('click', () => {
+            let expensesText = "Categorias e valores:\n";
+            let hasExpenses = false;
+            document.querySelectorAll('#despesas-fixas-body tr, #despesas-variaveis-body tr').forEach(row => {
+                const category = row.querySelector('.categoria-despesa')?.value || 'Sem Categoria';
+                const value = parseCurrency(row.querySelector('.valor-despesa')?.value);
+                if (value > 0) {
+                    expensesText += `- ${category}: ${formatCurrency(value)}\n`;
+                    hasExpenses = true;
+                }
+            });
+
+            if (!hasExpenses) {
+                alert("Por favor, adicione algumas despesas antes de usar a análise da IA.");
+                return;
+            }
+
+            const prompt = `Aja como um consultor financeiro empático e prático. Um usuário em uma situação financeira muito difícil em Ribeirão Preto, Brasil, precisa de ajuda. O saldo mensal dele(a) é de ${formatCurrency(currentSaldo)}. Abaixo estão as despesas mensais dele(a):\n\n${expensesText}\nCom base nesses dados, forneça dicas realistas e acionáveis para economizar dinheiro. Dê sugestões específicas para a cidade de Ribeirão Preto, se possível (ex: feiras livres, opções de lazer gratuitas). Organize a resposta usando Markdown com títulos para cada categoria de despesa. O tom deve ser encorajador, não julgador.`;
+            
+            showModal("✨ Analisando suas despesas...");
+            callGemini(prompt);
+        });
+
+        document.getElementById('analyze-debts-ai').addEventListener('click', () => {
+            let debtsText = "Credor | Tipo | Saldo Devedor | Juros (% a.m.)\n";
+            const rows = Array.from(document.querySelectorAll('#dividas-body tr'));
+            if (rows.length === 0) {
+                 alert("Por favor, adicione suas dívidas antes de gerar um plano de ação.");
+                 return;
+            }
+            const firstDebt = rows[0].querySelectorAll('input, select');
+            const credor = firstDebt[0].value;
+
+            rows.forEach(row => {
+                const cells = row.querySelectorAll('input, select');
+                debtsText += `${cells[0].value} | ${cells[1].value} | ${formatCurrency(parseCurrency(cells[2].value))} | ${cells[3].value}%\n`;
+            });
+
+            const prompt = `Aja como um especialista em negociação de dívidas. Um usuário está com um saldo mensal de ${formatCurrency(currentSaldo)} e precisa de um plano para quitar suas dívidas. A lista de dívidas (ordenada da maior para a menor taxa de juros) é:\n\n${debtsText}\n\nCrie um plano de ação estratégico. O plano deve:\n1. Explicar de forma simples e direta por que focar na dívida com a maior taxa de juros (método Avalanche) é a melhor estratégia para economizar dinheiro a longo prazo.\n2. Gerar um roteiro de negociação (script) para um e-mail a ser enviado para o credor da dívida mais cara ('${credor}'). O roteiro deve ser educado, honesto sobre a situação difícil, mas firme ao solicitar uma renegociação com juros menores ou um novo plano de pagamento. Inclua placeholders como [Seu Nome Completo] e [Seu CPF].\n3. Dar uma dica final de motivação. Formate a resposta usando Markdown.`;
+
+            showModal("✨ Gerando Plano de Ação para Dívidas...");
+            callGemini(prompt);
+        });
+        
+        // --- Lógica do Quiz ---
+        const quizContainer = document.getElementById('quiz-container');
+        const quizPrevBtn = document.getElementById('quiz-prev-btn');
+        const quizNextBtn = document.getElementById('quiz-next-btn');
+        const quizSkipBtn = document.getElementById('quiz-skip-btn');
+        const submitQuizBtn = document.getElementById('submit-quiz');
+        const progressBar = document.getElementById('quiz-progress-bar');
+        let currentQuestionIndex = 0;
+
+        const quizQuestions = [
+            { id: 'quiz-salario', label: 'Qual é o seu salário líquido mensal?', group: 'Renda', value: null },
+            { id: 'quiz-bonus', label: 'Qual a sua média mensal de bônus ou comissões?', group: 'Renda', value: null },
+            { id: 'quiz-beneficios', label: 'Qual o valor total dos seus benefícios (VA/VR)?', group: 'Renda', value: null },
+            { id: 'quiz-bicos', label: 'Qual a sua média mensal de renda extra ("bicos")?', group: 'Renda', value: null },
+            { id: 'quiz-aluguel', label: 'Qual o valor do seu Aluguel / Condomínio?', group: 'Despesas Essenciais', value: null },
+            { id: 'quiz-luz', label: 'Qual a média da sua conta de luz?', group: 'Despesas Essenciais', value: null },
+            { id: 'quiz-agua', label: 'Qual a média da sua conta de água?', group: 'Despesas Essenciais', value: null },
+            { id: 'quiz-gas', label: 'Qual a média da sua conta de gás?', group: 'Despesas Essenciais', value: null },
+            { id: 'quiz-internet', label: 'Quanto você paga de Internet e Celular?', group: 'Despesas Essenciais', value: null },
+            { id: 'quiz-educacao', label: 'Qual o valor da sua mensalidade de Educação?', group: 'Despesas Essenciais', value: null },
+            { id: 'quiz-saude', label: 'Qual o valor do seu Plano de Saúde/Odonto?', group: 'Despesas Essenciais', value: null },
+            { id: 'quiz-medicamentos', label: 'Qual seu gasto fixo com medicamentos?', group: 'Despesas Essenciais', value: null },
+            { id: 'quiz-veiculo', label: 'Qual o valor da prestação do seu veículo?', group: 'Despesas Essenciais', value: null },
+            { id: 'quiz-supermercado', label: 'Qual sua média de gastos com Supermercado?', group: 'Estilo de Vida', value: null },
+            { id: 'quiz-delivery', label: 'Qual sua média de gastos com Delivery (iFood, etc)?', group: 'Estilo de Vida', value: null },
+            { id: 'quiz-restaurantes', label: 'Qual sua média de gastos com Restaurantes e Bares?', group: 'Estilo de Vida', value: null },
+            { id: 'quiz-transporte', label: 'Qual sua média de gastos com Transporte (Apps/Público)?', group: 'Estilo de Vida', value: null },
+            { id: 'quiz-cuidados', label: 'Qual sua média de gastos com Cuidados Pessoais?', group: 'Estilo de Vida', value: null },
+            { id: 'quiz-streaming', label: 'Qual sua média de gastos com Streaming e Assinaturas?', group: 'Estilo de Vida', value: null },
+            { id: 'quiz-lazer', label: 'Qual sua média de gastos com Lazer (Cinema, shows)?', group: 'Estilo de Vida', value: null },
+            { id: 'quiz-roupas', label: 'Qual sua média de gastos com Roupas e Acessórios?', group: 'Estilo de Vida', value: null },
+            { id: 'quiz-pets', label: 'Qual sua média de gastos com Pets?', group: 'Estilo de Vida', value: null },
+        ];
+
+        function renderQuiz() {
+            quizContainer.innerHTML = '';
+            quizQuestions.forEach((q, index) => {
+                const slide = document.createElement('div');
+                slide.className = 'quiz-slide text-center';
+                if (index === 0) slide.classList.add('active');
+                slide.innerHTML = `
+                    <h3 class="text-2xl font-semibold mb-2">${q.group}</h3>
+                    <label class="block text-lg text-gray-700 mb-4">${q.label}</label>
+                    <input type="number" data-id="${q.id}" class="quiz-input mt-1 block w-full max-w-sm mx-auto text-lg p-3" placeholder="R$ 0,00">
+                `;
+                quizContainer.appendChild(slide);
+            });
+        }
+
+        function showQuestion(index) {
+            const slides = document.querySelectorAll('.quiz-slide');
+            slides.forEach((slide, i) => {
+                slide.classList.toggle('active', i === index);
+            });
+            const currentQuestion = quizQuestions[index];
+            const input = document.querySelector(`.quiz-input[data-id="${currentQuestion.id}"]`);
+            if(input) {
+                input.value = currentQuestion.value || '';
+                input.focus();
+            }
+
+            progressBar.style.width = `${((index + 1) / quizQuestions.length) * 100}%`;
+            quizPrevBtn.classList.toggle('hidden', index === 0);
+            quizNextBtn.classList.toggle('hidden', index === quizQuestions.length - 1);
+            quizSkipBtn.classList.toggle('hidden', index === quizQuestions.length - 1);
+            submitQuizBtn.classList.toggle('hidden', index !== quizQuestions.length - 1);
+        }
+        
+        function saveCurrentQuestionValue() {
+            const currentQuestion = quizQuestions[currentQuestionIndex];
+            const input = document.querySelector(`.quiz-input[data-id="${currentQuestion.id}"]`);
+            if (input) {
+                currentQuestion.value = input.value;
+            }
+        }
+
+        quizNextBtn.addEventListener('click', () => {
+            if (currentQuestionIndex < quizQuestions.length - 1) {
+                saveCurrentQuestionValue();
+                currentQuestionIndex++;
+                showQuestion(currentQuestionIndex);
+            }
+        });
+
+        quizPrevBtn.addEventListener('click', () => {
+            if (currentQuestionIndex > 0) {
+                saveCurrentQuestionValue();
+                currentQuestionIndex--;
+                showQuestion(currentQuestionIndex);
+            }
+        });
+        
+        quizSkipBtn.addEventListener('click', () => {
+             const currentQuestion = quizQuestions[currentQuestionIndex];
+             currentQuestion.value = ''; // Mark as skipped
+             
+             const advanceQuiz = () => {
+                if (currentQuestionIndex < quizQuestions.length - 1) {
+                    currentQuestionIndex++;
+                    showQuestion(currentQuestionIndex);
+                }
+             };
+
+             const prompt = `Aja como um planejador financeiro. Para a categoria de despesa "${currentQuestion.group}", especificamente o gasto com "${currentQuestion.label}", qual seria uma faixa de percentual saudável da renda líquida para uma pessoa no Brasil em fase de reestruturação financeira? Forneça uma faixa (ex: 5% a 10%) e uma breve explicação encorajadora sobre a importância de controlar este gasto.`;
+             showModal("Sugestão da IA", false, advanceQuiz);
+             callGemini(prompt);
+        });
+
+        submitQuizBtn.addEventListener('click', () => {
+            saveCurrentQuestionValue();
+            
+            // Limpa tabelas antes de popular
+            document.getElementById('receitas-body').innerHTML = '';
+            document.getElementById('despesas-fixas-body').innerHTML = '';
+            document.getElementById('despesas-variaveis-body').innerHTML = '';
+
+            // Popula tabelas com base nas respostas do quiz
+            const getValue = (id) => quizQuestions.find(q => q.id === id)?.value;
+
+            if (getValue('quiz-salario')) addRow('receitas-body', ['Salário Principal', 'Salário', getValue('quiz-salario'), 'Fixo']);
+            if (getValue('quiz-bonus')) addRow('receitas-body', ['Bônus/Comissões', 'Renda Extra', getValue('quiz-bonus'), 'Variável']);
+            if (getValue('quiz-beneficios')) addRow('receitas-body', ['Benefícios (VA/VR)', 'Benefícios', getValue('quiz-beneficios'), 'Fixo']);
+            if (getValue('quiz-bicos')) addRow('receitas-body', ['Renda Extra (Bicos)', 'Renda Extra', getValue('quiz-bicos'), 'Variável']);
+
+            if (getValue('quiz-aluguel')) addRow('despesas-fixas-body', ['Aluguel/Condomínio', 'Moradia', getValue('quiz-aluguel')]);
+            if (getValue('quiz-luz')) addRow('despesas-fixas-body', ['Conta de Luz', 'Moradia', getValue('quiz-luz')]);
+            if (getValue('quiz-agua')) addRow('despesas-fixas-body', ['Conta de Água', 'Moradia', getValue('quiz-agua')]);
+            if (getValue('quiz-gas')) addRow('despesas-fixas-body', ['Conta de Gás', 'Moradia', getValue('quiz-gas')]);
+            if (getValue('quiz-internet')) addRow('despesas-fixas-body', ['Internet e Celular', 'Moradia', getValue('quiz-internet')]);
+            if (getValue('quiz-educacao')) addRow('despesas-fixas-body', ['Educação', 'Educação', getValue('quiz-educacao')]);
+            if (getValue('quiz-saude')) addRow('despesas-fixas-body', ['Plano de Saúde', 'Saúde', getValue('quiz-saude')]);
+            if (getValue('quiz-medicamentos')) addRow('despesas-fixas-body', ['Medicamentos Contínuos', 'Saúde', getValue('quiz-medicamentos')]);
+            if (getValue('quiz-veiculo')) addRow('despesas-fixas-body', ['Prestação Veículo', 'Transporte', getValue('quiz-veiculo')]);
+
+            if (getValue('quiz-supermercado')) addRow('despesas-variaveis-body', ['Supermercado', 'Alimentação', getValue('quiz-supermercado')]);
+            if (getValue('quiz-delivery')) addRow('despesas-variaveis-body', ['Delivery', 'Alimentação', getValue('quiz-delivery')]);
+            if (getValue('quiz-restaurantes')) addRow('despesas-variaveis-body', ['Restaurantes/Bares', 'Lazer', getValue('quiz-restaurantes')]);
+            if (getValue('quiz-transporte')) addRow('despesas-variaveis-body', ['Transporte Apps/Público', 'Transporte', getValue('quiz-transporte')]);
+            if (getValue('quiz-cuidados')) addRow('despesas-variaveis-body', ['Cuidados Pessoais', 'Cuidados Pessoais', getValue('quiz-cuidados')]);
+            if (getValue('quiz-streaming')) addRow('despesas-variaveis-body', ['Assinaturas/Streaming', 'Lazer', getValue('quiz-streaming')]);
+            if (getValue('quiz-lazer')) addRow('despesas-variaveis-body', ['Lazer (Eventos)', 'Lazer', getValue('quiz-lazer')]);
+            if (getValue('quiz-roupas')) addRow('despesas-variaveis-body', ['Roupas/Acessórios', 'Vestuário', getValue('quiz-roupas')]);
+            if (getValue('quiz-pets')) addRow('despesas-variaveis-body', ['Pets', 'Outros', getValue('quiz-pets')]);
+            
+            calculateTotalsAndSave();
+            renderPendingQuestions();
+            alert('Seus dados foram preenchidos com sucesso! Verifique a aba "Pendências & IA" para completar informações ou obter insights.');
+            setActiveTab('receitas');
+        });
+        
+        function renderPendingQuestions() {
+            const container = document.getElementById('pending-questions-container');
+            container.innerHTML = '';
+            const pending = quizQuestions.filter(q => !q.value && q.value !== 0);
+
+            if (pending.length === 0) {
+                container.innerHTML = '<p class="text-green-600">Parabéns! Você respondeu todas as perguntas.</p>';
+                return;
+            }
+
+            pending.forEach(q => {
+                const button = document.createElement('button');
+                button.className = 'w-full text-left p-2 border rounded-md hover:bg-gray-100';
+                button.textContent = q.label;
+                button.onclick = () => {
+                    currentQuestionIndex = quizQuestions.findIndex(item => item.id === q.id);
+                    setActiveTab('quiz');
+                    showQuestion(currentQuestionIndex);
+                };
+                container.appendChild(button);
+            });
+        }
+        
+        document.getElementById('ai-recommendations-btn').addEventListener('click', () => {
+            const recommendationsContainer = document.getElementById('ai-recommendations-container');
+            recommendationsContainer.innerHTML = '<div class="flex justify-center"><div class="spinner"></div></div>';
+            
+            const answeredData = quizQuestions.filter(q => q.value).map(q => `- ${q.label}: ${formatCurrency(parseCurrency(q.value))}`).join('\n');
+            const pendingData = quizQuestions.filter(q => !q.value).map(q => `- ${q.label}`).join('\n');
+
+            const prompt = `Aja como um consultor financeiro. Um usuário preencheu parcialmente um questionário financeiro. \n\n**Dados Preenchidos:**\n${answeredData}\n\n**Dados Pendentes:**\n${pendingData}\n\nCom base nos dados JÁ PREENCHIDOS, analise e sugira quais das perguntas PENDENTES são as mais CRÍTICAS para ele(a) responder a seguir para ter uma visão clara da sua saúde financeira. Justifique brevemente por que cada sugestão é importante. Apresente as 3 principais sugestões em formato de lista. O tom deve ser de um guia prestativo.`;
+            
+            callGemini(prompt, false, recommendationsContainer);
+        });
+
+        // --- Lógica da Celebração ---
+        function triggerCelebration() {
+            localStorage.setItem('goalReached', 'true');
+            const overlay = document.getElementById('celebration-overlay');
+            const finalMessage = document.getElementById('final-message');
+            const mainContainer = document.getElementById('main-container');
+            
+            overlay.classList.remove('hidden');
+            mainContainer.classList.add('celebration-mode');
+
+            for (let i = 0; i < 100; i++) {
+                const money = document.createElement('div');
+                money.classList.add('money');
+                money.textContent = 'R$';
+                money.style.left = `${Math.random() * 100}vw`;
+                money.style.animationDuration = `${Math.random() * 3 + 2}s`;
+                money.style.animationDelay = `${Math.random() * 2}s`;
+                overlay.appendChild(money);
+            }
+
+            setTimeout(() => {
+                finalMessage.classList.remove('hidden');
+            }, 3000);
+        }
+
+        // --- Inicialização ---
+        function initialize() {
+            renderQuiz();
+            const dataLoaded = loadData();
+            if (!dataLoaded) {
+                 setActiveTab('quiz');
+                 showQuestion(0);
+            } else {
+                setActiveTab('receitas');
+            }
+            calculateTotalsAndSave();
+            renderPendingQuestions();
+
+            if (localStorage.getItem('goalReached') === 'true') {
+                document.getElementById('main-container').classList.add('celebration-mode');
+                document.getElementById('final-message').classList.remove('hidden');
+                document.querySelectorAll('button, input, select, textarea').forEach(el => el.disabled = true);
+            }
+        }
+
+        initialize();
+    };
+    </script>
+</body>
+</html>
